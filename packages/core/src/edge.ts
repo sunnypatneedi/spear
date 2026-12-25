@@ -52,7 +52,7 @@ export { instructionShield } from './gates/instruction_shield.js';
 export { outputGate } from './gates/output_gate.js';
 export { toolMediator } from './gates/tool_mediator.js';
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.2.0';
 
 /**
  * Create a runtime without touching the filesystem.

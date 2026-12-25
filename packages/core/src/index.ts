@@ -236,7 +236,7 @@ export type { SecretType, SecretMatch, SecretScanResult } from './core/secrets.j
 /**
  * Package version
  */
-export const VERSION = '0.1.1';
+export const VERSION = '0.2.0';
 
 /**
  * Quick start helper: Create runtime from policy name

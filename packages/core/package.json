@@ -1,6 +1,6 @@
 {
   "name": "@spear-secure/core",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Secure Prompt Enforcement At Runtime - Defense-in-depth middleware for LLM security",
   "license": "AGPL-3.0-only",
   "author": "Sunny Patneedi",
