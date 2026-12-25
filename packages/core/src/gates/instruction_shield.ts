@@ -86,22 +86,14 @@ function validateRole(message: Message): { valid: boolean; reason?: string } {
  * Ensure system/developer messages come before user messages
  */
 function validateMessageOrder(messages: Message[]): { valid: boolean; reason?: string } {
-  let highestUserIndex = -1;
-  let lowestPrivilegedIndex = messages.length;
-  
-  messages.forEach((msg, index) => {
-    if (msg.role === 'user') {
-      highestUserIndex = Math.max(highestUserIndex, index);
-    }
-    if (msg.role === 'system' || msg.role === 'developer') {
-      lowestPrivilegedIndex = Math.min(lowestPrivilegedIndex, index);
-    }
-  });
-  
-  // Privileged messages after a user message are suspicious. User-only
-  // arrays are normal chat traffic and must be allowed.
-  const hasPrivileged = lowestPrivilegedIndex < messages.length;
-  if (hasPrivileged && highestUserIndex >= 0 && lowestPrivilegedIndex > highestUserIndex) {
+  // Any privileged message after a user message is suspicious, even when the
+  // chat also starts with a real one. User-only arrays are normal traffic.
+  const firstUserIndex = messages.findIndex(msg => msg.role === 'user');
+  const privilegedAfterUser = firstUserIndex >= 0 && messages
+    .slice(firstUserIndex + 1)
+    .some(msg => msg.role === 'system' || msg.role === 'developer');
+
+  if (privilegedAfterUser) {
     return {
       valid: false,
       reason: 'System/developer messages should precede user messages'

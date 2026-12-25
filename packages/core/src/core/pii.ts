@@ -187,6 +187,37 @@ export function maskValue(value: string, maskChar: string = '*', visibleChars: n
 }
 
 /**
+ * Merge overlapping matches so each character is replaced exactly once.
+ *
+ * Patterns can hit the same text: an unspaced 16-digit card also ends in a
+ * 10-digit phone number. The merged span keeps the type of its longest match.
+ */
+function mergeOverlaps(text: string, matches: PIIMatch[]): PIIMatch[] {
+  const merged: PIIMatch[] = [];
+  let longest = 0;
+
+  for (const match of matches) {
+    const length = match.end - match.start;
+    const previous = merged[merged.length - 1];
+
+    if (!previous || match.start >= previous.end) {
+      merged.push({ ...match });
+      longest = length;
+      continue;
+    }
+
+    previous.end = Math.max(previous.end, match.end);
+    previous.value = text.substring(previous.start, previous.end);
+    if (length > longest) {
+      previous.type = match.type;
+      longest = length;
+    }
+  }
+
+  return merged;
+}
+
+/**
  * Mask all PII in text
  * 
  * @param text Text to mask
@@ -203,7 +234,7 @@ export function maskValue(value: string, maskChar: string = '*', visibleChars: n
 export function maskPII(text: string, config: PIIConfig = {}): string {
   if (!text) return text;
   
-  const matches = detectPII(text, config);
+  const matches = mergeOverlaps(text, detectPII(text, config));
   if (matches.length === 0) return text;
   
   const maskChar = config.maskChar || '*';
@@ -249,7 +280,7 @@ export function maskPII(text: string, config: PIIConfig = {}): string {
 export function redactPII(text: string, config: PIIConfig = {}): string {
   if (!text) return text;
   
-  const matches = detectPII(text, config);
+  const matches = mergeOverlaps(text, detectPII(text, config));
   if (matches.length === 0) return text;
   
   let result = '';

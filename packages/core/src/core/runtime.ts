@@ -214,6 +214,16 @@ export class SpearRuntime {
     return this.policy;
   }
 
+  /**
+   * Policy for the output gate, which reads its mode from the policy.
+   *
+   * An enforcing runtime makes the gate enforce. A shadow runtime never loosens
+   * a policy or tenant overlay that already enforces.
+   */
+  private withRuntimeMode(policy: Policy): Policy {
+    return this.mode === 'enforce' ? { ...policy, mode: 'enforce' } : policy;
+  }
+
   private evictToolContexts(): void {
     const now = Date.now();
     for (const [id, entry] of this.toolContexts) {
@@ -366,7 +376,7 @@ export class SpearRuntime {
    * @returns Post-processing result
    */
   async post(input: PostInput, context: PreContext = {}): Promise<PostResult> {
-    const policy = this.resolvePolicy(context);
+    const policy = this.withRuntimeMode(this.resolvePolicy(context));
     try {
       // Get canary for session if exists
       const canaries: string[] = [];
